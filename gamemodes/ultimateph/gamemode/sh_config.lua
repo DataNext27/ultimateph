@@ -73,6 +73,7 @@ PHActWhitelist[ACT_SIGNAL_FORWARD] = true
 PHHudBlacklist = {}
 PHHudBlacklist["CHudVoiceSelfStatus"] = true -- you should probably leave this one alone. disabling the custom voice panel is no currently supported
 PHHudBlacklist["CHudVoiceStatus"] = true -- same deal here
+PHHudBlacklist["CHudHealth"] = true -- and here
 
 -- prevent players from being hurt by select map entities. see https://developer.valvesoftware.com/wiki/List_of_entities
 PHDamageBlacklist = {}
