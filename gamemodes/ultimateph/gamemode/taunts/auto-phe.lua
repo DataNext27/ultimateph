@@ -1,25 +1,30 @@
-local hfiles = file.Find("sound/taunts/hunters/*", "THIRDPARTY")
-local pfiles = file.Find("sound/taunts/props/*", "THIRDPARTY")
-
-for i=1, #hfiles do
-  addTaunt(hfiles[i], "taunts/hunters/" .. hfiles[i], "hunters", nil, {"Auto Hunters"})
+-- Automatically adds every sound found in:
+--   sound/taunts/hunters/        and sound/taunts/props/
+--   sound/taunts/<pack>/hunters/ and sound/taunts/<pack>/props/
+-- Sounds already added by a .lua file are skipped.
+local known = {}
+for path in pairs(AllowedTauntSounds) do
+  known[path:lower()] = true
 end
 
-for i=1, #pfiles do
-  addTaunt(pfiles[i], "taunts/hunters/" .. pfiles[i], "props", nil, {"Auto Props"})
+local function addFolder(folder, pteam, category)
+  local files = file.Find("sound/" .. folder .. "/*", "GAME")
+
+  for _, name in ipairs(files or {}) do
+    local path = folder .. "/" .. name
+
+    if not known[path:lower()] then
+      addTaunt(name, path, pteam, nil, {category})
+    end
+  end
 end
 
-local files, paths = file.Find("sound/taunts/*", "THIRDPARTY")
+addFolder("taunts/hunters", "hunters", "Auto Hunters")
+addFolder("taunts/props", "props", "Auto Props")
 
-for i=1, #paths do
-  local ahfiles = file.Find("sound/taunts/" .. paths[1] .. "/" .. "hunters" .. "/*", "THIRDPARTY")
-  local apfiles = file.Find("sound/taunts/" .. paths[1] .. "/" .. "props" .. "/*", "THIRDPARTY")
-  
-  for i=1, #ahfiles do
-    addTaunt(ahfiles[i], "taunts/" .. paths[1] .. "/" .. "hunters" .. "/" .. ahfiles[i], "hunters", nil, {"Auto Hunters"})
-  end
+local _, packs = file.Find("sound/taunts/*", "GAME")
 
-  for i=1, #apfiles do
-    addTaunt(apfiles[i], "taunts/" .. paths[1] .. "/" .. "props" .. "/" .. apfiles[i], "props", nil, {"Auto Props"})
-  end
+for _, pack in ipairs(packs or {}) do
+  addFolder("taunts/" .. pack .. "/hunters", "hunters", "Auto Hunters")
+  addFolder("taunts/" .. pack .. "/props", "props", "Auto Props")
 end

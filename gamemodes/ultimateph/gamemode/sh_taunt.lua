@@ -107,6 +107,10 @@ local function addTaunt(name, snd, pteam, sex, cats, duration, allowedModels)
     table.insert(AllowedTauntSounds[v], t)
     dur = dur + SoundDuration(v)
     count = count + 1
+
+    if SERVER then
+      resource.AddFile("sound/" .. v) -- let clients download custom taunts
+    end
   end
 
   t.soundDuration = dur / count
@@ -158,9 +162,10 @@ local function loadTaunts(rootFolder)
 end
 
 function GM:LoadTaunts()
-  loadTaunts((GM || GAMEMODE).Folder:sub(11) .. "/gamemode/taunts/")
   loadTaunts("ultimateph/taunts/")
   loadTaunts("prophunters/taunts/")
+  -- last, so auto-phe.lua can skip sounds already added by a pack
+  loadTaunts((GM || GAMEMODE).Folder:sub(11) .. "/gamemode/taunts/")
 end
 
 GM:LoadTaunts()
@@ -182,12 +187,10 @@ if SERVER then
   end
   
   function PlayerMeta:EmitTaunt(filename, durationOverride)
-    local duration = SoundDuration(filename)
---    if filename:match("%.mp3$") then
---      duration = durationOverride || 1
---    end
-  
-    local sndName = FilenameToSoundname(filename)
+    -- use the duration set in addTaunt if there is one
+    local duration = durationOverride or SoundDuration(filename)
+    -- play the file directly: names registered with sound.Add no longer work
+    local sndName = string.Trim(filename)
   
     self:EmitSound(sndName)
     self.TauntEnd = CurTime() + duration + 0.1
