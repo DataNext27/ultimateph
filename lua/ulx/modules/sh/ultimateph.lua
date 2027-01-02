@@ -41,7 +41,7 @@ commandToUlx("ph_dead_canroam", function(c)
 end)
 
 commandToUlx("ph_roundlimit", function(c)
-    c:addParam{ type = ULib.cmds.NumArg, default = 10, min = 5, max = 100, hint = "rounds", ULib.cmds.round, ULib.cmds.optional }
+    c:addParam{ type = ULib.cmds.NumArg, default = 10, min = 0, max = 100, hint = "rounds", ULib.cmds.round, ULib.cmds.optional }
     c:help("Set the round limit for the current map.")
 end)
 
@@ -183,6 +183,26 @@ end)
 commandToUlx("ph_falldmg_nonlethal", function(c)
     c:addParam{ type = ULib.cmds.BoolArg, hint = "enabled", ULib.cmds.optional }
     c:help("Set fall damage lethality.")
+end)
+
+commandToUlx("ph_push_players", function(c)
+    c:addParam{ type = ULib.cmds.BoolArg, hint = "enabled", ULib.cmds.optional }
+    c:help("Set whether or not players can push each other with the use key.")
+end)
+
+commandToUlx("ph_break_glass", function(c)
+    c:addParam{ type = ULib.cmds.BoolArg, hint = "enabled", ULib.cmds.optional }
+    c:help("Set whether or not players can break glass with the use key.")
+end)
+
+commandToUlx("ph_door_delay", function(c)
+    c:addParam{ type = ULib.cmds.NumArg, default = 0.5, min = 0, max = 10, hint = "seconds", ULib.cmds.optional }
+    c:help("Set how long a player must wait between two door uses (0 to disable).")
+end)
+
+commandToUlx("ph_ignore_map_damage", function(c)
+    c:addParam{ type = ULib.cmds.BoolArg, hint = "enabled", ULib.cmds.optional }
+    c:help("Ignore damage from map hazards: kill zones, fire and doors.")
 end)
 
 function ulx.ultimatephAutoTauntDelay(calling_ply, minimum, maximum)

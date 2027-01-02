@@ -408,18 +408,27 @@ function GM:PlayerPushOrBreak(ply)
 end
 
 function GM:PlayerUse(ply, ent)
-  ply.PHLastUse = ply.PHLastUse or 0
+  if not IsValid(ent) or not PHAntiExploit[ent:GetClass()] then
+    return true
+  end
 
-  if IsValid(ent) and PHAntiExploit[ent:GetClass()] and ply.PHLastUse + 0.5 > CurTime() then
+  -- this runs on every tick while the key is held, but doors only react to the first one
+  if not ply:KeyPressed(IN_USE) then
+    return true
+  end
+
+  -- stop door spam
+  local delay = self.DoorDelay:GetFloat()
+  if ply.PHLastDoorUse and ply.PHLastDoorUse + delay > CurTime() then
     return false
   end
 
-  ply.PHLastUse = CurTime()
+  ply.PHLastDoorUse = CurTime()
   return true
 end
 
 function GM:PlayerShouldTakeDamage(ply, attacker)
-  if IsValid(attacker) and PHDamageBlacklist[attacker:GetClass()] then
+  if self.IgnoreMapDamage:GetBool() and IsValid(attacker) and PHDamageBlacklist[attacker:GetClass()] then
     return false
   end
 
