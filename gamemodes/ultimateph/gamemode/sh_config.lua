@@ -34,6 +34,7 @@ PHGroupTags = true -- set to true to enable group tags. requires ULX
 PHActEnableAll = false -- set to true to enable all default gmod animations
 PHNameDistance = 500 -- adjusts how close you need to be to see a player's name
 PHScobText = GM.Name
+PHAddFile = true -- disable on dedicated servers with linked workshop collection
 
 PHGroupColors = {}
 PHGroupColors["superadmin"] = PHRed
