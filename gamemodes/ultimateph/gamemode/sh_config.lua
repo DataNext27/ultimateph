@@ -25,15 +25,18 @@ PHBlue = Color(50, 150, 255) -- props
 
 PHProps = PHBlue
 PHHunters = PHOrange
+PHSpec = PHWhite
 PHScobTextCol = PHRed
 
 -- misc.
 PHCornerRadius = "0" -- set to 0 to disable rounded corners. number is in pixels relative to 480p.
-PHScobBackground = true -- set to false to disable scoreboard background & credits
+PHScobBackground = true -- set to false to disable scoreboard background
+PHScobHeader = true -- set to false to disable scoreboard header
 PHGroupTags = true -- set to true to enable group tags. requires ULX
 PHActEnableAll = false -- set to true to enable all default gmod animations
 PHNameDistance = 500 -- adjusts how close you need to be to see a player's name
 PHScobText = GM.Name
+PHAddFile = true -- disable on dedicated servers with linked workshop collection
 
 PHGroupColors = {}
 PHGroupColors["superadmin"] = PHRed

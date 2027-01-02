@@ -110,7 +110,7 @@ local function addTaunt(name, snd, pteam, sex, cats, duration, allowedModels)
     dur = dur + SoundDuration(v)
     count = count + 1
 
-    if SERVER then
+    if SERVER and tobool(PHAddFile) then
       resource.AddFile("sound/" .. v) -- let clients download custom taunts
     end
   end

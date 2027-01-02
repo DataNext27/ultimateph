@@ -32,9 +32,9 @@ function PlayerMeta:IsProp() return self:Team() == TEAM_PROP end
 
 GM.GameState = GAMEMODE && GAMEMODE.GameState || ROUND_WAIT
 
-team.SetUp(TEAM_SPEC, "Spectators", PHWhite, false) -- Setting Joinable to false allows us to use team.BestAutoJoinTeam and have it only include the Hunters/Props teams.
-team.SetUp(TEAM_HUNTER, "Hunters", PHBlue)
-team.SetUp(TEAM_PROP, "Props", PHRed)
+team.SetUp(TEAM_SPEC, "Spectators", PHSpec, false) -- Setting Joinable to false allows us to use team.BestAutoJoinTeam and have it only include the Hunters/Props teams.
+team.SetUp(TEAM_HUNTER, "Hunters", PHHunters)
+team.SetUp(TEAM_PROP, "Props", PHProps)
 
 function GM:GetGameState()
   return self.GameState
