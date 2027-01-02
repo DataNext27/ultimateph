@@ -71,9 +71,9 @@ PHActWhitelist[ACT_SIGNAL_FORWARD] = true
 -- set which HUD elements to hide. see https://wiki.facepunch.com/gmod/HUD_Element_List
 -- gamemode-added elements include "PropHuntersPlayerNames", 
 PHHudBlacklist = {}
+PHHudBlacklist["CHudHealth"] = true -- replaced by the health circle
 PHHudBlacklist["CHudVoiceSelfStatus"] = true -- you should probably leave this one alone. disabling the custom voice panel is no currently supported
 PHHudBlacklist["CHudVoiceStatus"] = true -- same deal here
-PHHudBlacklist["CHudHealth"] = true -- and here
 
 -- prevent players from being hurt by select map entities. see https://developer.valvesoftware.com/wiki/List_of_entities
 PHDamageBlacklist = {}

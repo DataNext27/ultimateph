@@ -140,7 +140,8 @@ local function createEndRoundMenu()
       local settings = GAMEMODE:GetRoundSettings()
       local roundTime = settings.NextRoundTime or 30
       local time = math.max(0, roundTime - GAMEMODE:GetStateRunningTime())
-      if GAMEMODE.CurrentRound >= GAMEMODE.RoundLimit:GetInt() then
+      local roundLimit = GAMEMODE.RoundLimit:GetInt()
+      if roundLimit > 0 and GAMEMODE.CurrentRound >= roundLimit then
         draw.DrawText("Map vote in " .. math.ceil(time), "RobotoHUD-15", w - ScreenScaleH(2), 0, PHLessWhite, 2)
       else
         draw.DrawText("Next round in " .. math.ceil(time), "RobotoHUD-15", w - ScreenScaleH(2), 0, PHLessWhite, 2)
