@@ -363,37 +363,48 @@ function GM:KeyPress(ply, key)
     return
   end
 
-  -- the following has been heavily modified from Push Mod by Mr Ibizza/Renard/Jordie.
   if key == IN_USE then
-    ply.PHLastPush = ply.PHLastPush or 0
-    local target = ply:GetEyeTrace().Entity
-
-    if ply.PHLastPush + 0.2 > CurTime() then
-      return
-    end
-
-    if (ply and not ply:IsValid()) and (target and not target:IsValid()) then
-      return
-    end
-
-    if not ply:IsPlayer() then
-      return
-    end
-
-    if ply:GetPos():Distance(target:GetPos()) <= 100 then
-      if target:GetClass() == "func_breakable" or target:GetClass() == "func_breakable_surf" then
-        target:Fire("SetHealth", 0)
-        ply:ViewPunch(Angle(math.random(-5, 5), math.random(-5, 5), 0))
-
-      elseif target:IsPlayer() and (target:Alive() or target:GetMoveType() == MOVETYPE_WALK or not target:IsDisguised()) then
-        local velAng = ply:EyeAngles():Forward()
-        target:EmitSound(PHPushSounds[math.random(#PHPushSounds)], 100, 100)
-        target:SetVelocity(velAng * 500)
-        target:ViewPunch(Angle(math.random( -30, 30 ), math.random( -30, 30 ), 0))
-      end
-    end
-    ply.PHLastPush = CurTime()
+    self:PlayerPushOrBreak(ply)
   end
+end
+
+-- the following has been heavily modified from Push Mod by Mr Ibizza/Renard/Jordie.
+function GM:PlayerPushOrBreak(ply)
+  if ply.PHLastPush and ply.PHLastPush + 0.2 > CurTime() then
+    return
+  end
+
+  local trace = ply:GetEyeTrace()
+  local target = trace.Entity
+  if not IsValid(target) or trace.StartPos:Distance(trace.HitPos) > 100 then
+    return
+  end
+
+  ply.PHLastPush = CurTime()
+
+  -- break glass
+  if target:GetClass() == "func_breakable" or target:GetClass() == "func_breakable_surf" then
+    if self.BreakGlass:GetBool() then
+      target:Fire("SetHealth", 0)
+      ply:ViewPunch(Angle(math.random(-5, 5), math.random(-5, 5), 0))
+    end
+    return
+  end
+
+  -- push players
+  if not self.PushPlayers:GetBool() or not target:IsPlayer() or not target:Alive() then
+    return
+  end
+
+  -- disguised props must not react, or hunters could use this to find them
+  -- frozen players are hunters waiting for the props to hide
+  if target:IsDisguised() or target:IsFrozen() then
+    return
+  end
+
+  target:EmitSound(PHPushSounds[math.random(#PHPushSounds)], 100, 100)
+  target:SetVelocity(ply:EyeAngles():Forward() * 500)
+  target:ViewPunch(Angle(math.random(-30, 30), math.random(-30, 30), 0))
 end
 
 function GM:PlayerUse(ply, ent)
