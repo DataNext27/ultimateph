@@ -2,10 +2,16 @@ local PlayerMeta = FindMetaTable("Player")
 
 function GM:PlayerInitialSpawn(ply)
   self:RoundsSetupPlayer(ply)
-  ply:SetTeam(team.BestAutoJoinTeam())
+  ply:SetTeam(self:GetAutoJoinTeam())
 
   -- players who join while props are hiding can still play this round
   local state = self:GetGameState()
+
+  -- players who were already there become hunters first
+  if state ~= ROUND_WAIT then
+    ply.LastHunterTime = CurTime()
+  end
+
   if state ~= ROUND_WAIT and state ~= ROUND_HIDE then
     ply:CSpectate()
     timer.Simple(0, function()
@@ -336,7 +342,12 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
   if GAMEMODE.PropBecomeHunter:GetBool() and ply:IsProp() and self:GetGameState() == ROUND_SEEK then
     ply:SetTeam(TEAM_HUNTER)
-    timer.Simple(1, function() ply:Spawn() end)
+    timer.Simple(1, function()
+      -- the player may have left, changed team, or the round may be over
+      if IsValid(ply) and ply:IsHunter() and not ply:Alive() and self:GetGameState() == ROUND_SEEK then
+        ply:Spawn()
+      end
+    end)
   end
 end
 

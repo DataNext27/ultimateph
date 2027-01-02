@@ -113,7 +113,7 @@ if SERVER then
       return
     end
   
-    self:BalanceTeams()
+    self:AssignTeams()
   
     for k, ply in pairs(player.GetAll()) do
       if !ply:IsSpectator() then -- ignore spectators
@@ -174,6 +174,9 @@ if SERVER then
       ply.HunterKills = 0
       ply.TauntAmount = 0
       if ply:IsHunter() then
+        -- used to choose the next hunters, as props can become hunters later in the round
+        ply.StartedAsHunter = true
+        ply.LastHunterTime = CurTime()
         hunters = hunters + 1
       elseif ply:IsProp() then
         props = props + 1
@@ -305,10 +308,6 @@ if SERVER then
         if self.RoundLimit:GetInt() > 0 && self.Rounds >= self.RoundLimit:GetInt() then
           self:StartMapVote()
         else
-          if self.LastRoundResult != WIN_PROP || !self.PropsWinStayProps:GetBool() then
-            self:SwapTeams()
-          end
-  
           self:SetupRound()
         end
       end

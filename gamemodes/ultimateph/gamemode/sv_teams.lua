@@ -1,93 +1,118 @@
-concommand.Add("ph_jointeam", function(ply, com, args)
-  local newTeam = tonumber(args[1]) || TEAM_SPEC -- Default to spectators if there's a problem
-  if ply:Team() == newTeam then return end
+-- how many hunters there should be with this number of players
+function GM:GetHunterCount(total)
+  local wanted = self.NumberHunter:GetInt()
 
-  -- Always able to join spectator team
-  -- Can join team hunter or team prop if team sizes are equal
-  -- Otherwise, can only join the smaller team
-  if newTeam == TEAM_SPEC || team.NumPlayers(TEAM_HUNTER) - team.NumPlayers(TEAM_PROP) == 0 || newTeam == team.BestAutoJoinTeam() then
-    if ply:Alive() then ply:Kill() end
-    ply:SetTeam(newTeam)
-    GlobalChatMsg(ply:Nick(), " changed team to ", team.GetColor(newTeam), team.GetName(newTeam))
-    -- inform the client, currently only for scob updates
-    net.Start("TeamChanged")
-    net.WriteEntity(ply)
-    net.Broadcast()
+  -- half of the players, the extra one is a prop
+  if self.AutoTeamBalance:GetBool() or wanted >= total then
+    return math.floor(total / 2)
+  end
+
+  return math.max(wanted, 1)
+end
+
+-- team given to a player who has just joined the server
+function GM:GetAutoJoinTeam()
+  local hunters, props = team.NumPlayers(TEAM_HUNTER), team.NumPlayers(TEAM_PROP)
+  if hunters < self:GetHunterCount(hunters + props + 1) then
+    return TEAM_HUNTER
+  end
+
+  return TEAM_PROP
+end
+
+-- can the player choose this team by himself?
+function GM:CanJoinTeam(ply, newTeam)
+  if newTeam == TEAM_SPEC then
+    return true
+  elseif newTeam ~= TEAM_HUNTER and newTeam ~= TEAM_PROP then
+    return false
+  end
+
+  local hunters, props = team.NumPlayers(TEAM_HUNTER), team.NumPlayers(TEAM_PROP)
+
+  -- only the smaller team, or any team if they are equal
+  if self.AutoTeamBalance:GetBool() then
+    if newTeam == TEAM_HUNTER then
+      return hunters <= props
+    end
+    return props <= hunters
+  end
+
+  -- fixed number of hunters: props are always open, hunters only until the number is reached
+  if newTeam == TEAM_PROP then
+    return true
+  end
+
+  local total = hunters + props + (ply:IsSpectator() and 1 or 0)
+  return hunters < self:GetHunterCount(total)
+end
+
+-- move a player to another team, without checking if there is room
+function GM:ChangeTeam(ply, newTeam)
+  if ply:Alive() then
+    ply:Kill()
+  end
+
+  ply:SetTeam(newTeam)
+  GlobalChatMsg(ply:Nick(), " changed team to ", team.GetColor(newTeam), team.GetName(newTeam))
+
+  -- inform the client, currently only for scob updates
+  net.Start("TeamChanged")
+  net.WriteEntity(ply)
+  net.Broadcast()
+end
+
+concommand.Add("ph_jointeam", function(ply, com, args)
+  if not IsValid(ply) then
+    return
+  end
+
+  local newTeam = tonumber(args[1]) or TEAM_SPEC -- Default to spectators if there's a problem
+  if ply:Team() == newTeam then
+    return
+  end
+
+  if GAMEMODE:CanJoinTeam(ply, newTeam) then
+    GAMEMODE:ChangeTeam(ply, newTeam)
   else
     ply:PlayerChatMsg("Team full, you cannot join")
   end
 end)
 
-function GM:BalanceTeams()
-  if !self.AutoTeamBalance:GetBool() && self.NumberHunter:GetInt() < (player.GetCount() + 1) then
-    local tabProps = team.GetPlayers(TEAM_PROP)
+-- choose the hunters of the next round: those who have not started as a hunter for the longest time
+function GM:AssignTeams()
+  local lobby = self:GetGameState() == ROUND_WAIT
+  local keepTeams = not lobby and self.LastRoundResult == WIN_PROP and self.PropsWinStayProps:GetBool()
 
-    local nbHunters = self.NumberHunter:GetInt()
+  -- the lowest number becomes hunter first, the random part is only there to break ties
+  local players, order = {}, {}
+  for _, ply in ipairs(player.GetAll()) do
+    if not ply:IsSpectator() then
+      local turn = ply.LastHunterTime or 0
 
-    while team.NumPlayers(TEAM_HUNTER) > nbHunters do
-      local players = team.GetPlayers(TEAM_HUNTER)
-      local ply = players[math.random(#players)]
-      ply:SetTeam(TEAM_PROP)
-    end
-
-    for k, ply in pairs(tabProps) do
-      if ply:Team() == TEAM_HUNTER then
-        ply:SetTeam(TEAM_PROP)
+      if keepTeams and ply.StartedAsHunter then
+        turn = -2 -- props won and stay props, so the same hunters play again
+      elseif lobby and turn == 0 and ply:IsHunter() then
+        turn = -1 -- first round, respect the team chosen while waiting
       end
-    end
-  elseif !self.AutoTeamBalance:GetBool() && (self.NumberHunter:GetInt() > (player.GetCount() + 1)) then
-    GlobalChatMsg("There is not enough players to have ", self.NumberHunter:GetInt(), " hunters. Now using Auto Team Balance until there is enough players")
 
-    local teamDiff = team.NumPlayers(TEAM_HUNTER) - team.NumPlayers(TEAM_PROP)
-    if math.abs(teamDiff) <= 1 then return end -- Only balance if teams are off by 2 or more players
-
-    local biggerTeam, smallerTeam = TEAM_PROP, TEAM_HUNTER -- Assume props had more players
-    if teamDiff > 1 then -- teamDiff > 1 means hunters had more players
-      biggerTeam = TEAM_HUNTER
-      smallerTeam = TEAM_PROP
+      order[ply] = turn + math.random() * 0.9
+      table.insert(players, ply)
     end
 
-    -- Continuously swap random players from biggerTeam to smallerTeam until sizes are balanced
-    teamDiff = math.abs(teamDiff)
-    while teamDiff > 1 do
-      local players = team.GetPlayers(biggerTeam)
-      local ply = players[math.random(#players)]
-      ply:SetTeam(smallerTeam)
-      GlobalChatMsg(ply:Nick(), " team balanced to ", team.GetColor(smallerTeam), team.GetName(smallerTeam))
-      teamDiff = teamDiff - 2
-    end
-  else
-    local teamDiff = team.NumPlayers(TEAM_HUNTER) - team.NumPlayers(TEAM_PROP)
-    if math.abs(teamDiff) <= 1 then return end -- Only balance if teams are off by 2 or more players
-
-    local biggerTeam, smallerTeam = TEAM_PROP, TEAM_HUNTER -- Assume props had more players
-    if teamDiff > 1 then -- teamDiff > 1 means hunters had more players
-      biggerTeam = TEAM_HUNTER
-      smallerTeam = TEAM_PROP
-    end
-
-    -- Continuously swap random players from biggerTeam to smallerTeam until sizes are balanced
-    teamDiff = math.abs(teamDiff)
-    while teamDiff > 1 do
-      local players = team.GetPlayers(biggerTeam)
-      local ply = players[math.random(#players)]
-      ply:SetTeam(smallerTeam)
-      GlobalChatMsg(ply:Nick(), " team balanced to ", team.GetColor(smallerTeam), team.GetName(smallerTeam))
-      teamDiff = teamDiff - 2
-    end
-  end
-end
-
-function GM:SwapTeams()
-  for _, ply in pairs(player.GetAll()) do
-    if ply:IsHunter() then
-      ply:SetTeam(TEAM_PROP)
-    elseif ply:IsProp() then
-      ply:SetTeam(TEAM_HUNTER)
-    end
+    ply.StartedAsHunter = false
   end
 
-  GlobalChatMsg(Color(50, 220, 150), "Teams have been swapped")
+  table.sort(players, function(a, b) return order[a] < order[b] end)
+
+  local hunterCount = self:GetHunterCount(#players)
+  for i, ply in ipairs(players) do
+    ply:SetTeam(i <= hunterCount and TEAM_HUNTER or TEAM_PROP)
+  end
+
+  if not lobby and not keepTeams then
+    GlobalChatMsg(Color(50, 220, 150), "Teams have been swapped")
+  end
 end
 
 -- former sv_spectate.lua

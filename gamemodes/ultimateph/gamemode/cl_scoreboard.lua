@@ -95,10 +95,14 @@ function PlayerList(parent, pteam, dock)
       end)
     end
 
-    if LocalPlayer():IsAdmin() then
+    if LocalPlayer():IsAdmin() and ULib then
       for cmd, cmdname in pairs(PHULXCommands) do
         PlayerActions:AddOption(cmdname, function()
-          LocalPlayer():ConCommand(cmd.." "..ply:Nick())
+          -- use an id, as names can contain spaces or special characters
+          local id = IsValid(ply) and ULib.getUniqueIDForPlayer(ply)
+          if id then
+            LocalPlayer():ConCommand(cmd .. ' "$' .. id .. '"')
+          end
         end)
       end
     end

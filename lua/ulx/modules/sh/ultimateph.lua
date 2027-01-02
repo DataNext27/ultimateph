@@ -234,11 +234,7 @@ end)
 -- force team switch for admins. modified from ULX CustomCommands
 function ulx.ph_teamswitch(calling_ply, target_plys)
 	for _, v in pairs(target_plys) do
-		if v:Team() == TEAM_HUNTER then
-			v:ConCommand("ph_jointeam 3")
-		else
-			v:ConCommand("ph_jointeam 2")
-		end
+		GAMEMODE:ChangeTeam(v, v:IsHunter() and TEAM_PROP or TEAM_HUNTER)
 	end
 	ulx.fancyLogAdmin(calling_ply, "#A forced #T to switch teams", target_plys)
 end
