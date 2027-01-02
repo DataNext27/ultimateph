@@ -1,4 +1,5 @@
 scoreboard = scoreboard or {}
+local CREDITS = "Maintained by daLazyyMan, code by many cool people :)"
 
 function scoreboard:show() -- setup the main parent from which all elements will dock
   local menu = vgui.Create("DFrame")
@@ -13,6 +14,11 @@ function scoreboard:show() -- setup the main parent from which all elements will
   menu:DockPadding(ScreenScaleH(4), ScreenScaleH(4), ScreenScaleH(4), ScreenScaleH(4))
 
   function menu:Paint(w, h)
+    -- credits, just below the window
+    local oldClipping = DisableClipping(true)
+    draw.ShadowText(CREDITS, "RobotoHUD-8", w, h + ScreenScaleH(2), PHWhite, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+    DisableClipping(oldClipping)
+
     if not tobool(PHScobBackground) then
       return
     end
@@ -46,6 +52,7 @@ function Header(parent, dock)
     surface.SetFont("RobotoHUD-18")
     self:SetTall(draw.GetFontHeight("RobotoHUD-18"))
     draw.SimpleText(GAMEMODE.Name or "", "RobotoHUD-18", ScreenScaleH(2), draw.GetFontHeight("RobotoHUD-18"), PHRed, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+    draw.SimpleText(GAMEMODE.Version or "", "RobotoHUD-L12", w - ScreenScaleH(2), h / 2, PHWhite, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
   end
 end
 
@@ -108,8 +115,14 @@ function PlayerList(parent, pteam, dock)
     local line = PlayerList:AddLine(ply, ply:Nick(), ply:Frags(), ply:Deaths(), ply:Ping()) -- an avatar is drawn over column 1, so use it to store playerdata. this makes the drop down menu much simpler
     
     function line:Paint( w, h )
-      if tobool(GroupTags) and GroupColors[ply:GetUserGroup()] ~= nil then
-        surface.SetDrawColor(GroupColors[ply:GetUserGroup()])
+      -- the player may have left while the scoreboard is open
+      if not IsValid(ply) or not tobool(PHGroupTags) then
+        return
+      end
+
+      local groupColor = PHGroupColors[ply:GetUserGroup()]
+      if groupColor then
+        surface.SetDrawColor(groupColor)
         self:DrawFilledRect()
       end
     end
@@ -135,8 +148,8 @@ function PlayerList(parent, pteam, dock)
           DeadMat:SetContentAlignment(5)
         end
 
-        if tobool(GroupTags) and GroupIcons[ply:GetUserGroup()] ~= nil then
-          PlayerIcons(ply.PHAvatar, ply.PHAvatar:GetWide() / 3, ply.PHAvatar:GetTall() / 3, 0, 0, GroupIcons[ply:GetUserGroup()])
+        if tobool(PHGroupTags) and PHGroupIcons[ply:GetUserGroup()] ~= nil then
+          PlayerIcons(ply.PHAvatar, ply.PHAvatar:GetWide() / 3, ply.PHAvatar:GetTall() / 3, 0, 0, PHGroupIcons[ply:GetUserGroup()])
         end
 
         if ply:IsMuted() then
