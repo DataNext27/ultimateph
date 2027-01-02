@@ -124,6 +124,8 @@ local function addTaunt(name, snd, pteam, sex, cats, duration, allowedModels)
   table.insert(Taunts, t)
   if cats then
     for k, cat in pairs(cats) do
+      -- same name whatever the case, so "talk" and "Talk" share one category
+      cat = string.Trim(string.Replace(cat:lower(), "_", " "))
       if !TauntCategories[cat] then TauntCategories[cat] = {} end
       table.insert(TauntCategories[cat], t)
     end
