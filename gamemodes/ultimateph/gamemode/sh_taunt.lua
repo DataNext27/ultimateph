@@ -33,6 +33,8 @@ local function teamNameToNum(pteam)
     return TEAM_PROP
   elseif pteam == "hunter" || pteam == "hunters" then
     return TEAM_HUNTER
+  elseif pteam == "both" || pteam == "all" then
+    return {TEAM_PROP, TEAM_HUNTER}
   end
   return nil
 end
