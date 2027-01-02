@@ -22,7 +22,7 @@ function PlayerMeta:EmitTaunt(filename, durationOverride)
 		duration = durationOverride || 1
 	end
 
-	local sndName = FilenameToSoundname(filename)
+	local sndName = string.Trim(filename)
 
 	self:EmitSound(sndName)
 	self.TauntEnd = CurTime() + duration + 0.1
