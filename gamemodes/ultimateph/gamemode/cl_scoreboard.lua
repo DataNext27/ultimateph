@@ -51,8 +51,9 @@ function Header(parent, dock)
   function Header:Paint(w, h)
     surface.SetFont("RobotoHUD-18")
     self:SetTall(draw.GetFontHeight("RobotoHUD-18"))
-    draw.SimpleText(GAMEMODE.Name or "", "RobotoHUD-18", ScreenScaleH(2), draw.GetFontHeight("RobotoHUD-18"), PHRed, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
-    draw.SimpleText(GAMEMODE.Version or "", "RobotoHUD-L12", w - ScreenScaleH(2), h / 2, PHWhite, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+    draw.SimpleText(GAMEMODE.Name or "", "RobotoHUD-18", ScreenScaleH(2), draw.GetFontHeight("RobotoHUD-18"), PHScobTextCol, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+    draw.SimpleText(GAMEMODE.Version or "", "RobotoHUD-L12", ScreenScaleH(4) + surface.GetTextSize(GAMEMODE.Name or ""), draw.GetFontHeight("RobotoHUD-L12") / 3, PHLessWhite, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+    draw.SimpleText("Map: "..game.GetMap(), "RobotoHUD-L12", w - ScreenScaleH(4), draw.GetFontHeight("RobotoHUD-L12") / 3, PHWhite, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
   end
 end
 

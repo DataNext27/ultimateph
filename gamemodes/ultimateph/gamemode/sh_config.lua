@@ -39,8 +39,8 @@ PHScobText = GM.Name
 PHAddFile = true -- disable on dedicated servers with linked workshop collection
 
 PHGroupColors = {}
-PHGroupColors["superadmin"] = PHRed
-PHGroupColors["user"] = PHBlue
+-- PHGroupColors["superadmin"] = PHRed
+-- PHGroupColors["user"] = PHBlue
 
 PHGroupNames = {}
 PHGroupNames["superadmin"] = "Super Admin"
