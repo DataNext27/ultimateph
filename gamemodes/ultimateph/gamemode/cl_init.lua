@@ -153,7 +153,7 @@ function GM:CalcView(ply, pos, angles, fov)
       endpos = pos - angles:Forward() * 100,
       mins = Vector( -4, -4, -4 ),
       maxs = Vector( 4, 4, 4 ),
-      whitelist = true,
+      filter = ply,
     }
 
     if trace.Hit then
