@@ -162,6 +162,12 @@ if SERVER then
   
     local hunters, props = 0, 0
     for k, ply in pairs(self:GetPlayingPlayers()) do
+      -- someone who died just before the end of the hiding phase
+      if not ply:Alive() then
+        ply:UnCSpectate()
+        ply:Spawn()
+      end
+      
       ply:Freeze(false)
       ply.PropDmgPenalty = 0
       ply.PropMovement = 0

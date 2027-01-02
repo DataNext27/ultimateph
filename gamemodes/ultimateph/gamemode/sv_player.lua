@@ -4,7 +4,9 @@ function GM:PlayerInitialSpawn(ply)
   self:RoundsSetupPlayer(ply)
   ply:SetTeam(team.BestAutoJoinTeam())
 
-  if self:GetGameState() != ROUND_WAIT then
+  -- players who join while props are hiding can still play this round
+  local state = self:GetGameState()
+  if state ~= ROUND_WAIT and state ~= ROUND_HIDE then
     ply:CSpectate()
     timer.Simple(0, function()
       if IsValid(ply) then
@@ -54,6 +56,15 @@ function GM:PlayerSpawn(ply)
   ply:SetPlayerColor(vec)
 
   ply.LastSpawnTime = CurTime()
+
+  -- hunters stay frozen until the props have finished hiding
+  local hiding = self:GetGameState() == ROUND_HIDE
+  ply:Freeze(hiding and ply:IsHunter())
+
+  -- players who (re)spawn during the hiding phase take part in the round
+  if hiding and not ply:IsSpectator() then
+    ply:SetNWBool("RoundInGame", true)
+  end
 
   -- inform the client (currently only for scob updating)
   net.Start("PlayerSpawn")

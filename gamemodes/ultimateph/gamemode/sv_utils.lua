@@ -71,20 +71,31 @@ function GM:GetFallDamage(ply, vel)
 end
 
 -- former sv_respawn.lua
+-- seconds a prop stays dead when it dies while props are hiding
+local PROP_RESPAWN_DELAY = 5
+
 function GM:CanRespawn(ply)
   if ply:IsSpectator() then
     return false
   end
 
-  if self:GetGameState() == ROUND_WAIT or self:GetGameState() == ROUND_HIDE then
-    if ply.NextSpawnTime && ply.NextSpawnTime > CurTime() then return end
+  local state = self:GetGameState()
 
-    if ply:KeyPressed(IN_JUMP) || ply:KeyPressed(IN_ATTACK) then
-      return true
-    end
+  -- everyone comes back on their own while props are hiding, but props wait longer
+  if state == ROUND_HIDE then
+    local delay = ply:IsProp() and PROP_RESPAWN_DELAY or 1
+    return not ply.DeathTime or CurTime() >= ply.DeathTime + delay
   end
 
-  return false
+  if state ~= ROUND_WAIT then
+    return false
+  end
+
+  if ply.NextSpawnTime and ply.NextSpawnTime > CurTime() then
+    return false
+  end
+
+  return ply:KeyPressed(IN_JUMP) or ply:KeyPressed(IN_ATTACK)
 end
 
 -- former sv_ragdoll.lua
