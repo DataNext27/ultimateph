@@ -13,7 +13,7 @@ function scoreboard:show() -- setup the main parent from which all elements will
   menu:DockPadding(ScreenScaleH(4), ScreenScaleH(4), ScreenScaleH(4), ScreenScaleH(4))
 
   function menu:Paint(w, h)
-    if not tobool(ScobBackground) then
+    if not tobool(PHScobBackground) then
       return
     end
 
@@ -24,7 +24,7 @@ function scoreboard:show() -- setup the main parent from which all elements will
   end
 
   -- all the scoreboard elements have been broken out into individual functions for the sake of reducing duplicate code and improving modularity. they are called here
-  if tobool(ScobBackground) then
+  if tobool(PHScobHeader) then
     Header(menu, TOP)
   end
   
