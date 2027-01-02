@@ -18,6 +18,8 @@ function GM:DrawGameHUD()
     ply = self:GetCSpectatee()
   end
 
+  self:DrawHealth(ply)
+
   if ply ~= LocalPlayer() then
     local col = team.GetColor(ply:Team())
     draw.SimpleText(ply:Nick(), "RobotoHUD-30", ScrW() / 2, ScrH() - ScreenScaleH(2), col, 1, 4)
