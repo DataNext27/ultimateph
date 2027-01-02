@@ -25,6 +25,7 @@ PHBlue = Color(50, 150, 255) -- props
 
 PHProps = PHBlue
 PHHunters = PHOrange
+PHSpec = PHWhite
 PHScobTextCol = PHRed
 
 -- misc.
