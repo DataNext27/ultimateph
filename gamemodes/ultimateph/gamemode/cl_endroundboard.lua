@@ -61,6 +61,12 @@ local function createEndRoundMenu()
 
     -- title text
     draw.SimpleText("Round Over!", 'RobotoHUD-12', math.Round((ScreenScaleH(12) / 8) + math.Clamp(ScreenScaleH(2), 2, 4)), (ScreenScaleH(12) + math.Clamp(ScreenScaleH(2), 2, 4)) / 2, PHLessWhite, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+    -- key reminder, next to the close button
+    local key = input.LookupBinding("+menu_context")
+    if key then
+      draw.SimpleText("Press " .. key:upper() .. " to close", 'RobotoHUD-L10', closeButton:GetX() - ScreenScaleH(4), (ScreenScaleH(12) + math.Clamp(ScreenScaleH(2), 2, 4)) / 2, PHLessWhite, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+    end
   end
 
   -- Results section (this is just a container for winner, awards, and resultsTimeLeft)
@@ -205,6 +211,11 @@ function GM:EndRoundMenuResults(res)
   menu.Results = res
   menu.setPlayerAwards(res.playerAwards)
   menu.setWinningTeamText(res.winningTeam)
+
+  -- the vote of an addon is already on screen, the results can still be opened with the key
+  if self.AddonMapVote then
+    self:CloseEndRoundMenu()
+  end
 end
 
 function GM:EndRoundMapVote()
@@ -302,6 +313,7 @@ function GM:OpenEndRoundMenu()
   end
 
   menu:SetVisible(true)
+  menu:MoveToFront()
 end
 
 function GM:CloseEndRoundMenu()
@@ -310,10 +322,37 @@ function GM:CloseEndRoundMenu()
   end
 end
 
+local nextToggle = 0
+
 function GM:ToggleEndRoundMenuVisibility()
+  -- one press can come from both the bind and the Think hook below
+  if RealTime() < nextToggle then return end
+  nextToggle = RealTime() + 0.2
+
   if IsValid(menu) and menu:IsVisible() then
     GAMEMODE:CloseEndRoundMenu()
   else
     GAMEMODE:OpenEndRoundMenu()
   end
 end
+
+-- binds don't work while the window of a map vote addon has the keyboard, so the key is also read here
+local keyWasDown = false
+
+hook.Add("Think", "ph_endroundboard_key", function()
+  local key = input.LookupBinding("+menu_context")
+  local keyDown = key ~= nil and input.IsButtonDown(input.GetKeyCode(key))
+  local pressed = keyDown and not keyWasDown
+  keyWasDown = keyDown
+  if not pressed then return end
+
+  local state = GAMEMODE:GetGameState()
+  if state ~= ROUND_MAPVOTE and (state ~= ROUND_POST or timer.Exists("ph_timer_show_results_delay")) then return end
+
+  -- the player is typing or is in the game menu
+  local focus = vgui.GetKeyboardFocus()
+  if IsValid(focus) and focus:GetClassName() == "TextEntry" then return end
+  if LocalPlayer():IsTyping() or gui.IsGameUIVisible() or gui.IsConsoleVisible() then return end
+
+  GAMEMODE:ToggleEndRoundMenuVisibility()
+end)

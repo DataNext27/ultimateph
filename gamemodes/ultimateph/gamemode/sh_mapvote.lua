@@ -118,20 +118,48 @@ if SERVER then
     end
   end
   
-  function GM:StartMapVote()
-    -- Check if we're using the MapVote addon. If so, ignore the builtin mapvote logic.
-    -- MapVote Workshop Link: https://steamcommunity.com/sharedfiles/filedetails/?id=151583504
-    local initHookTbl = hook.GetTable().Initialize
-    if initHookTbl && initHookTbl.MapVoteConfigSetup then
-      self:SetGameState(ROUND_MAPVOTE)
-        MapVote.Start()
-      return
+  util.AddNetworkString("ph_mapvote_addon")
+
+  -- tell clients that the vote of an addon started or was cancelled, so they hide the end of round window
+  function GM:NetworkAddonMapVote(started)
+    net.Start("ph_mapvote_addon")
+    net.WriteBool(started)
+    net.Broadcast()
+  end
+
+  -- map vote addons can also be started by a command (rtv, ulx mapvote...), not only by StartMapVote
+  -- called at each game state change, because an addon can create or replace its functions at any time
+  GM.WatchedMapVote = GAMEMODE && GAMEMODE.WatchedMapVote || {}
+
+  function GM:WatchMapVoteAddon()
+    if !istable(MapVote) then return end
+
+    for name, started in pairs({Start = true, Cancel = false}) do
+      local func = MapVote[name]
+      if isfunction(func) && func != self.WatchedMapVote[name] then
+        self.WatchedMapVote[name] = function(...)
+          local result = func(...)
+          GAMEMODE:NetworkAddonMapVote(started)
+          return result
+        end
+        MapVote[name] = self.WatchedMapVote[name]
+      end
     end
-    
+  end
+
+  function GM:StartMapVote()
     -- allow developers to override builtin mapvote
     if hook.GetTable().PHStartMapVote then
       self:SetGameState(ROUND_MAPVOTE)
-        hook.Run("PHStartMapVote")
+      hook.Run("PHStartMapVote")
+      return
+    end
+
+    -- use a map vote addon if there is one. MapVote, its forks and Perfect MapVote are all started with MapVote.Start()
+    -- MapVote Workshop Link: https://steamcommunity.com/sharedfiles/filedetails/?id=151583504
+    if istable(MapVote) and isfunction(MapVote.Start) then
+      self:SetGameState(ROUND_MAPVOTE)
+      MapVote.Start()
       return
     end
   
@@ -272,6 +300,15 @@ if CLIENT then
     GAMEMODE.MapList = mapList
 
     GAMEMODE:EndRoundMapVote()
+  end)
+
+  -- the vote of an addon is on screen, the end of round window would stay behind it
+  net.Receive("ph_mapvote_addon", function(len)
+    GAMEMODE.AddonMapVote = net.ReadBool()
+
+    if GAMEMODE.AddonMapVote then
+      GAMEMODE:CloseEndRoundMenu()
+    end
   end)
 
   net.Receive("ph_mapvotevotes", function(len)

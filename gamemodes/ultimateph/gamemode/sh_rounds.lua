@@ -65,6 +65,7 @@ if SERVER then
     self.CurrentRound = self.Rounds
     self.StateStart = CurTime()
     self:NetworkGameState()
+    self:WatchMapVoteAddon()
   end
   
   function GM:NetworkGameState(ply)
@@ -72,7 +73,13 @@ if SERVER then
     net.WriteUInt(self.GameState || ROUND_WAIT, 32)
     net.WriteUInt(self.CurrentRound || 0, 7)
     net.WriteDouble(self.StateStart || 0)
-    net.Broadcast()
+
+    -- a player who joins must not close the end of round window of the others
+    if ply then
+      net.Send(ply)
+    else
+      net.Broadcast()
+    end
   end
 
   function GM:GetRoundSettings()
@@ -306,6 +313,8 @@ if SERVER then
     elseif self:GetGameState() == ROUND_POST then
       if self:GetStateRunningTime() > (self.RoundSettings.NextRoundTime || 30) then
         if self.RoundLimit:GetInt() > 0 && self.Rounds >= self.RoundLimit:GetInt() then
+          -- also set here in case an addon replaces StartMapVote, clients close the results when they receive it
+          self:SetGameState(ROUND_MAPVOTE)
           self:StartMapVote()
         else
           self:SetupRound()
@@ -351,12 +360,18 @@ if CLIENT then
     GAMEMODE.StateStart = net.ReadDouble()
 
     if GAMEMODE.GameState == ROUND_HIDE then
+      GAMEMODE.AddonMapVote = false
       GAMEMODE.UpgradesNotif = {}
       GAMEMODE.ClearKillFeed()
     end
 
     if GAMEMODE.GameState != ROUND_SEEK then
       GAMEMODE:CloseEndRoundMenu()
+    end
+
+    -- don't open the results if the next round or the map vote has already started
+    if GAMEMODE.GameState != ROUND_POST then
+      timer.Remove("ph_timer_show_results_delay")
     end
   end)
 
