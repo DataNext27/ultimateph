@@ -18,6 +18,8 @@ function GM:DrawGameHUD()
     ply = self:GetCSpectatee()
   end
 
+  self:DrawHealth(ply)
+
   if ply ~= LocalPlayer() then
     local col = team.GetColor(ply:Team())
     draw.SimpleText(ply:Nick(), "RobotoHUD-30", ScrW() / 2, ScrH() - ScreenScaleH(2), col, 1, 4)
@@ -265,5 +267,101 @@ function GM:GetHuntersAim()
     t.eye_pos = ply:EyePos()
     t.looking = ply:GetEyeTrace()
     table.insert(hunters_aim, t)
+  end
+end
+
+local polyTex = surface.GetTextureID("VGUI/white.vmt")
+
+local function drawPoly(x, y, w, h, percent)
+  local points = 40
+  if percent > 0.5 then
+    local vertexes = {}
+    local hpoints = points / 2
+    local base = math.pi * 1.5
+    local mul = 1 / hpoints * math.pi
+    for i = (1 - percent) * 2 * hpoints, hpoints do
+      table.insert(vertexes, {x = x + w / 2 + math.cos(i * mul + base) * w / 2, y = y + h / 2 + math.sin(i * mul + base) * h / 2})
+    end
+
+    table.insert(vertexes, {x = x + w / 2, y = y + h})
+    table.insert(vertexes, {x = x + w / 2, y = y + h / 2})
+
+    surface.SetTexture(polyTex)
+    surface.DrawPoly(vertexes)
+  end
+
+  local vertexes = {}
+  local hpoints = points / 2
+  local base = math.pi * 0.5
+  local mul = 1 / hpoints * math.pi
+  local p = 0
+  if percent < 0.5 then
+    p = (1 - percent * 2)
+  end
+
+  for i = p * hpoints, hpoints do
+    table.insert(vertexes, {x = x + w / 2 + math.cos(i * mul + base) * w / 2, y = y + h / 2 + math.sin(i * mul + base) * h / 2})
+  end
+  table.insert(vertexes, {x = x + w / 2, y = y})
+  table.insert(vertexes, {x = x + w / 2, y = y + h / 2})
+
+  surface.SetTexture(polyTex)
+  surface.DrawPoly(vertexes)
+end
+
+function GM:DrawHealth(ply)
+  local x = 20
+  local w, h = math.ceil(ScrW() * 0.09), 80
+  h = w
+  local y = ScrH() - 20 - h
+  local ps = 0.05
+
+  surface.SetDrawColor(50, 50, 50, 180)
+  drawPoly(x, y, w, h, 1)
+
+  render.ClearStencil()
+  render.SetStencilEnable(true)
+  render.SetStencilFailOperation(STENCILOPERATION_KEEP)
+  render.SetStencilZFailOperation(STENCILOPERATION_KEEP)
+  render.SetStencilPassOperation(STENCILOPERATION_REPLACE)
+  render.SetStencilCompareFunction(STENCILCOMPARISONFUNCTION_ALWAYS)
+  render.SetStencilWriteMask(1)
+  render.SetStencilTestMask(1)
+  render.SetStencilReferenceValue(1)
+  render.SetBlend(0)
+  render.OverrideDepthEnable(true, false)
+
+  surface.SetDrawColor(26, 120, 245, 1)
+  drawPoly(x + w * ps, y + h * ps, w * (1 - 2 * ps), h * (1 - 2 * ps), 1)
+
+  render.SetStencilEnable(true)
+  render.SetStencilCompareFunction(STENCILCOMPARISONFUNCTION_EQUAL)
+  render.SetStencilPassOperation(STENCILOPERATION_REPLACE)
+  render.SetStencilReferenceValue(1)
+
+  local health = ply:Health()
+  local maxhealth = math.max(health, ply:GetHMaxHealth())
+  local nh = math.Round((h - ps * 2) * math.Clamp(health / maxhealth, 0, 1))
+  local tcol = table.Copy(team.GetColor(ply:Team()))
+  tcol.a = 150
+  surface.SetDrawColor(tcol)
+  surface.DrawRect(x, y + h - ps - nh, w, nh)
+
+  draw.SimpleText(math.Round(health) .. "", "RobotoHUD-25", x + w / 2, y + h / 2, color_white, 1, 1)
+
+  render.SetStencilEnable(false)
+  render.SetStencilWriteMask(0)
+  render.SetStencilReferenceValue(0)
+  render.SetStencilTestMask(0)
+  render.SetStencilEnable(false)
+  render.OverrideDepthEnable(false)
+  render.SetBlend(1)
+
+  cam.IgnoreZ(false)
+
+  if ply:IsDisguised() && ply:DisguiseRotationLocked() then
+    local fg = draw.GetFontHeight("RobotoHUD-15")
+    draw.ShadowText("ROTATION", "RobotoHUD-15", x + w + 20, y + h / 2 - fg / 2, color_white, 0, 1)
+    draw.ShadowText("LOCK", "RobotoHUD-15", x + w + 20, y + h / 2 + fg / 2, color_white, 0, 1)
   end
 end
