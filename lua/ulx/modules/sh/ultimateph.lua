@@ -146,7 +146,7 @@ commandToUlx("ph_nb_hunter", function(c)
 end)
 
 commandToUlx("ph_hunter_aim_laser", function(c)
-    c:addParam{ type = ULib.cmds.NumArg, default = 0, min = 0, max = 2, hint = "choose", ULib.cmds.round, ULib.cmds.optional }
+    c:addParam{ type = ULib.cmds.NumArg, default = 1, min = 0, max = 2, hint = "choose", ULib.cmds.round, ULib.cmds.optional }
     c:help("Set who can see the hunters aims. 0 = nobody, 1 = spectators only, 2 = props & spectators")
 end)
 

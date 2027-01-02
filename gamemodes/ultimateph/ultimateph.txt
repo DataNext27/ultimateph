@@ -10,21 +10,13 @@
 	{
 		1
 		{
-			"name"		"ph_auto_team_balance"
-			"text"		"Auto balance teams"
-			"help"		"Automatically balance teams"
-			"type"		"CheckBox"
-			"default"	"1"
-		}
-		2
-		{
 			"name"		"ph_nb_hunter"
 			"text"		"Number of hunters"
-			"help"		"Set the number of hunters, works only if auto balance is disable"
+			"help"		"Set the number of hunters, works only if auto balance is disabled"
 			"type"		"Numeric"
 			"default"	"2"
 		}
-		3
+		2
 		{
 			"name"		"ph_roundlimit"
 			"text"		"Number of rounds"
@@ -32,7 +24,7 @@
 			"type"		"Numeric"
 			"default"	"10"
 		}
-		4
+		3
 		{
 			"name"		"ph_roundtime"
 			"text"		"Rounds time limit"
@@ -40,7 +32,7 @@
 			"type"		"Numeric"
 			"default"	"0"
 		}
-		5
+		4
 		{
 			"name"		"ph_hidingtime"
 			"text"		"Hiding phase time"
@@ -48,16 +40,15 @@
 			"type"		"Numeric"
 			"default"	"30"
 		}
-		6
+		5
 		{
 			"name"		"ph_postroundtime"
 			"text"		"Post-round time"
 			"help"		"Time before next round after end of the round"
 			"type"		"Numeric"
 			"default"	"15"
-
 		}
-		7
+		6
 		{
 			"name"		"ph_hunter_dmgpenalty"
 			"text"		"Damage taken by hunters"
@@ -65,7 +56,7 @@
 			"type"		"Numeric"
 			"default"	"3"
 		}
-		8
+		7
 		{
 			"name"		"ph_hunter_smggrenades"
 			"text"		"Number of SMG grenades"
@@ -73,79 +64,23 @@
 			"type"		"Numeric"
 			"default"	"1"
 		}
-		9
+		8
 		{
-			"name"		"ph_dead_canroam"
-			"text"		"Allow spectators to roam"
-			"help"		"Can dead players/spectators roam freely around the map"
-			"type"		"CheckBox"
-			"default"	"0"
-		}
-		10
-		{
-			"name"		"ph_props_onwinstayprops"
-			"text"		"Props stay props on win"
-			"help"		"If the props win, they stay on the props team"
-			"type"		"CheckBox"
-			"default"	"0"
-		}
-		11
-		{
-			"name"		"ph_auto_taunt"
-			"text"		"Auto taunts enabled"
-			"help"		"Sets if auto taunts are enabled."
-			"type"		"CheckBox"
-			"default"	"0"
-		}
-		12
-		{
-			"name"		"ph_auto_taunt_delay_min"
-			"text"		"Min time without taunting"
-			"help"		"Mininum time to go without taunting (sec)."
+			"name"		"ph_hunter_aim_laser"
+			"text"		"Who can see hunters aim laser"
+			"help"		"0 for nobody, 1 for spectators, 2 for props and spectators"
 			"type"		"Numeric"
-			"default"	"60"
-		}
-		13
-		{
-			"name"		"ph_auto_taunt_delay_max"
-			"text"		"Max time without taunting"
-			"help"		"Maximum time to go without taunting (sec)."
-			"type"		"Numeric"
-			"default"	"120"
-		}
-		14
-		{
-			"name"		"ph_hunter_deaf_onhiding"
-			"text"		"Deaf hunter on hinding"
-			"help"		"Deaf hunters while hiding duration (black screen)"
-			"type"		"CheckBox"
 			"default"	"1"
 		}
-		15
+		9
 		{
-			"name"		"ph_props_silent_footsteps"
-			"text"		"Props silent footsteps"
-			"help"		"Does props emit footsteps sounds while moving"
-			"type"		"CheckBox"
-			"default"	"0"
+			"name"		"ph_door_delay"
+			"text"		"Delay between door uses"
+			"help"		"Seconds a player must wait between two door uses (0 to disable)"
+			"type"		"Numeric"
+			"default"	"0.5"
 		}
-		16
-		{
-			"name"		"ph_props_tpose"
-			"text"		"Props T-pose"
-			"help"		"Should props be in T pose"
-			"type"		"CheckBox"
-			"default"	"0"
-		}
-		17
-		{
-			"name"		"ph_props_undisguised_thirdperson"
-			"text"		"Props undisguised thirdperson"
-			"help"		"Should props be in thirdperson when undisguised"
-			"type"		"CheckBox"
-			"default"	"0"
-		}
-		18
+		10
 		{
 			"name"		"ph_falldmg_mult"
 			"text"		"Fall damage multiplier"
@@ -153,11 +88,123 @@
 			"type"		"Numeric"
 			"default"	"50"
 		}
+		11
+		{
+			"name"		"ph_auto_taunt_delay_min"
+			"text"		"Min time without taunting"
+			"help"		"Mininum time to go without taunting (sec)."
+			"type"		"Numeric"
+			"default"	"60"
+		}
+		12
+		{
+			"name"		"ph_auto_taunt_delay_max"
+			"text"		"Max time without taunting"
+			"help"		"Maximum time to go without taunting (sec)."
+			"type"		"Numeric"
+			"default"	"120"
+		}
+		13
+		{
+			"name"		"ph_auto_team_balance"
+			"text"		"Auto balance teams"
+			"help"		"Automatically balance teams"
+			"type"		"CheckBox"
+			"default"	"1"
+		}
+		14
+		{
+			"name"		"ph_props_onwinstayprops"
+			"text"		"Props stay props on win"
+			"help"		"If the props win, they stay on the props team"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		15
+		{
+			"name"		"ph_props_become_hunters"
+			"text"		"Killed props become hunters"
+			"help"		"Props come back as hunters when they are killed"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		16
+		{
+			"name"		"ph_hunter_deaf_onhiding"
+			"text"		"Deaf hunters while hiding"
+			"help"		"Hunters can't hear anything during the hiding phase (black screen)"
+			"type"		"CheckBox"
+			"default"	"1"
+		}
+		17
+		{
+			"name"		"ph_props_silent_footsteps"
+			"text"		"Props silent footsteps"
+			"help"		"Props don't emit footstep sounds while moving"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		18
+		{
+			"name"		"ph_props_tpose"
+			"text"		"Props T-pose"
+			"help"		"Should props be in T pose"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
 		19
+		{
+			"name"		"ph_props_undisguised_thirdperson"
+			"text"		"Props undisguised thirdperson"
+			"help"		"Should props be in thirdperson when undisguised"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		20
+		{
+			"name"		"ph_push_players"
+			"text"		"Push players"
+			"help"		"Players can push each other with the use key"
+			"type"		"CheckBox"
+			"default"	"1"
+		}
+		21
+		{
+			"name"		"ph_break_glass"
+			"text"		"Break glass"
+			"help"		"Players can break glass with the use key"
+			"type"		"CheckBox"
+			"default"	"1"
+		}
+		22
+		{
+			"name"		"ph_ignore_map_damage"
+			"text"		"Ignore map damage"
+			"help"		"Ignore damage from map hazards: kill zones, fire and doors"
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		23
 		{
 			"name"		"ph_falldmg_nonlethal"
 			"text"		"Non-lethal fall damage"
 			"help"		"If set, fall damage will not take players below one health."
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		24
+		{
+			"name"		"ph_auto_taunt"
+			"text"		"Auto taunts enabled"
+			"help"		"Sets if auto taunts are enabled."
+			"type"		"CheckBox"
+			"default"	"0"
+		}
+		25
+		{
+			"name"		"ph_dead_canroam"
+			"text"		"Allow spectators to roam"
+			"help"		"Can dead players/spectators roam freely around the map"
 			"type"		"CheckBox"
 			"default"	"0"
 		}
